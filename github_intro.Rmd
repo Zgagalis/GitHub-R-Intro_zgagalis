@@ -1,0 +1,90 @@
+---
+title: "github_intro"
+output: html_document
+date: "2025-10-20"
+---
+```{r}
+library(tidyverse)
+library(ggplot2)
+library(lterdatasampler)
+source("setup.R")
+```
+
+```{r}
+data("knz_bison")
+head(knz_bison)
+
+```
+
+```{r}
+
+##### QUESTION 1 
+knz_bison <- knz_bison %>%
+  mutate(age = rec_year - animal_yob)
+
+head(knz_bison[, c("animal_code", "rec_year", "animal_yob", "age")])
+
+
+```
+
+```{r}
+
+###### QUESTION 2
+filter_bison_by_weight <- function(data, weight_min, include_na = FALSE) {
+  if (include_na) {
+    dplyr::filter(data, is.na(animal_weight) | animal_weight >= weight_min)
+  } else {
+    dplyr::filter(data, !is.na(animal_weight), animal_weight >= weight_min)
+  }
+}
+
+###### weight 400
+bison_400 <- filter_bison_by_weight(knz_bison, 400)
+dplyr::glimpse(bison_400)
+
+```
+
+```{r}
+####### QUESTION 3
+
+ggplot(knz_bison, aes(x = animal_sex, y = animal_weight, fill = animal_sex)) +
+  geom_boxplot() +
+  labs(
+    title = "Weight Distribution of Male vs Female Bison",
+    x = "Sex",
+    y = "Weight (kg)"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(hjust = 0.5)
+  )
+
+t_test_result <- t.test(animal_weight ~ animal_sex, data = knz_bison)
+t_test_result
+
+#### p-value is very small, so reject the null hypothesis
+## difference in mean weight between males and felames is statistically significant
+## mean weight slightly higher in females
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
